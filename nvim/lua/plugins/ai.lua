@@ -23,12 +23,19 @@ local function switch_to_previous_buffer()
   end
 end
 
--- Show the Claude terminal buffer in the current window instead of the float.
+-- Toggle the Claude terminal buffer in the current window instead of the float.
 -- It's the same session the <C-,> float uses; starts one if none is running.
 local function claude_in_current_window()
   local term = require("claudecode.terminal")
   local target_win = vim.api.nvim_get_current_win()
   local buf = term.get_active_terminal_bufnr()
+  -- Already showing Claude in this (non-float) window: toggle it off.
+  if buf and vim.api.nvim_win_get_buf(target_win) == buf
+      and vim.api.nvim_win_get_config(target_win).relative == "" then
+    vim.cmd("stopinsert")
+    switch_to_previous_buffer()
+    return
+  end
   if not buf then
     vim.cmd("ClaudeCodeOpen")
     vim.wait(2000, function() return term.get_active_terminal_bufnr() ~= nil end, 10)

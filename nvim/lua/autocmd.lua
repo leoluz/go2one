@@ -113,13 +113,19 @@ api.nvim_create_autocmd({ "BufLeave", "BufWinLeave" }, {
 
 -- hide listchars (eol, trail, tab), line numbers and signs in terminal buffers
 api.nvim_create_augroup("term", { clear = true })
-api.nvim_create_autocmd("TermOpen", {
+local function clean_term_window()
+  vim.opt_local.list = false
+  vim.opt_local.number = false
+  vim.opt_local.relativenumber = false
+  vim.opt_local.signcolumn = "no"
+end
+api.nvim_create_autocmd("TermOpen", { group = "term", callback = clean_term_window })
+-- Re-apply when a terminal buffer is shown in another window (e.g. <leader>cc
+-- moving the Claude buffer out of its float): window options don't follow it.
+api.nvim_create_autocmd("BufWinEnter", {
   group = "term",
   callback = function()
-    vim.opt_local.list = false
-    vim.opt_local.number = false
-    vim.opt_local.relativenumber = false
-    vim.opt_local.signcolumn = "no"
+    if vim.bo.buftype == "terminal" then clean_term_window() end
   end,
 })
 
