@@ -18,9 +18,17 @@ end
 local function switch_to_previous_buffer()
   if vim.fn.buflisted(vim.fn.bufnr("#")) == 1 then
     vim.cmd("buffer #")
-  else
-    vim.cmd("bprevious")
+    return
   end
+  local cur = vim.api.nvim_get_current_buf()
+  for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+    if info.bufnr ~= cur then
+      vim.api.nvim_set_current_buf(info.bufnr)
+      return
+    end
+  end
+  -- No other listed buffer (e.g. Claude is the only one): open an empty one.
+  vim.cmd("enew")
 end
 
 -- Toggle the Claude terminal buffer in the current window instead of the float.
